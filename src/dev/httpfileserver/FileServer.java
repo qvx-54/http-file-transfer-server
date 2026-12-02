@@ -28,19 +28,33 @@ public class FileServer {
                 System.out.println("client requested file: " + requestedFile);
 
                 File file = new File(requestedFile);
-                FileInputStream fileinput = new FileInputStream(file);
                 OutputStream output = client.getOutputStream();
 
-                String header = "HTTP/1.1 200 OK\r\n" // wird schreiben die http response erstmal als string
-                        + "Content-Type: application/octet-stream\r\n"
-                        + "Content-Length: " + file.length() + "\r\n"
-                        + "Content-Disposition: attachment; filename=\"" // In der Zeile "attachment" sagen wir dem Browser das er downloaden soll
-                        + file.getName() + "\"\r\n"
-                        + "Connection: close\r\n"
-                        + "\r\n";
+                if (file.exists()) { // check ob die angeforderte Datei überhaupt exsistiert
 
-                output.write(header.getBytes(StandardCharsets.UTF_8)); // über Outputstream schicken wir http response an
-                fileinput.transferTo(output); // hier geben wir client die eingelesene Datei
+                    FileInputStream fileinput = new FileInputStream(file);
+
+                    String header = "HTTP/1.1 200 OK\r\n" // wird schreiben die http response erstmal als string
+                            + "Content-Type: application/octet-stream\r\n"
+                            + "Content-Length: " + file.length() + "\r\n"
+                            + "Content-Disposition: attachment; filename=\"" // In der Zeile "attachment" sagen wir dem Browser das er downloaden soll
+                            + file.getName() + "\"\r\n"
+                            + "Connection: close\r\n"
+                            + "\r\n";
+
+                    output.write(header.getBytes(StandardCharsets.UTF_8)); // über Outputstream schicken wir http response an
+                    fileinput.transferTo(output); // hier geben wir client die eingelesene Datei
+
+                } else {
+                    String response = "HTTP/1.1 404 Not Found\r\n"
+                            + "Content-Type: text/plain\r\n"
+                            + "Content-Length: 14\r\n"
+                            + "Connection: close\r\n"
+                            + "\r\n"
+                            + "File not found";
+
+                    output.write(response.getBytes(StandardCharsets.UTF_8));
+                }
 
                 client.close(); // schließt die Verbindung
             }
